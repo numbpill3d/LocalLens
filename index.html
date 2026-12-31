@@ -1,0 +1,745 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>LocalLens • Model explorer</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #0c0e11;
+      color: #f2f4f7;
+      font:
+        14px system-ui,
+        sans-serif;
+      --line: #292d34;
+      --mint: #adf875;
+      --muted: #9ca4b0;
+    }
+    header {
+      border-bottom: 1px solid var(--line);
+      background: #111317;
+    }
+    main,
+    nav {
+      width: min(1140px, 92%);
+      margin: auto;
+    }
+    nav,
+    .flex,
+    .brand,
+    .tabs,
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    nav {
+      min-height: 72px;
+      gap: 54px;
+    }
+    .brand {
+      font-size: 21px;
+      letter-spacing: -1px;
+      font-weight: 700;
+    }
+    .tabs button {
+      background: none;
+      border: none;
+      color: var(--muted);
+      padding: 12px;
+    }
+    .tabs .active {
+      background: #22262b;
+      color: white;
+    }
+    .flex {
+      justify-content: space-between;
+    }
+    main {
+      padding: 36px 0 64px;
+    }
+    h1,
+    h2,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-size: 33px;
+      letter-spacing: -1.3px;
+    }
+    h2 {
+      font-size: 19px;
+      letter-spacing: -0.5px;
+    }
+    p,
+    small {
+      color: var(--muted);
+      line-height: 1.7;
+    }
+    p {
+      margin: 7px 0 16px;
+    }
+    button,
+    input,
+    select,
+    .button {
+      background: #191c21;
+      color: inherit;
+      border: 1px solid #333740;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font: 500 14px system-ui;
+    }
+    button,
+    select,
+    .button {
+      cursor: pointer;
+    }
+    button:hover,
+    .button:hover {
+      border-color: var(--mint);
+      color: var(--mint);
+    }
+    button:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+    .primary,
+    .primary:hover {
+      background: var(--mint);
+      color: #112009;
+      border: none;
+      font-weight: 700;
+      padding: 13px 19px;
+    }
+    .cards {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr 1fr;
+      gap: 14px;
+      margin: 18px 0 32px;
+    }
+    article,
+    .panel,
+    dialog {
+      background: #14171b;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 21px;
+      overflow: hidden;
+    }
+    article {
+      position: relative;
+      min-height: 135px;
+    }
+    article b {
+      display: block;
+      font-size: 20px;
+      letter-spacing: -0.6px;
+      margin: 10px 0 6px;
+      max-width: 90%;
+    }
+    article:last-child {
+      background: linear-gradient(120deg, #192219, #16231d);
+    }
+    article svg {
+      position: absolute;
+      right: -20px;
+      bottom: -18px;
+      width: 53%;
+      opacity: 0.75;
+    }
+    em,
+    th {
+      font:
+        600 11px ui-monospace,
+        monospace;
+      text-transform: uppercase;
+      letter-spacing: 1.1px;
+      color: var(--muted);
+    }
+    em {
+      color: var(--mint);
+    }
+    .panel {
+      padding: 0;
+      margin: 16px 0;
+    }
+    .controls {
+      padding: 16px;
+    }
+    .controls input {
+      margin-right: auto;
+      width: min(290px, 100%);
+    }
+    .scroll {
+      overflow: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      white-space: nowrap;
+    }
+    td,
+    th {
+      padding: 16px 20px;
+      border-top: 1px solid var(--line);
+    }
+    th {
+      background: #101216;
+    }
+    td:first-child {
+      font-weight: 600;
+    }
+    td {
+      font-variant-numeric: tabular-nums;
+    }
+    tr[data-i] {
+      cursor: pointer;
+    }
+    tr[data-i]:hover {
+      background: #20242a;
+    }
+    .badge {
+      font-size: 12px;
+      background: #233523;
+      color: var(--mint);
+      border-radius: 20px;
+      padding: 5px 10px;
+    }
+    .off {
+      background: #2b2d33;
+      color: #bbc0ca;
+    }
+    i {
+      display: inline-block;
+      width: 76px;
+      height: 5px;
+      background: #30363a;
+      border-radius: 6px;
+      margin-right: 12px;
+      vertical-align: middle;
+      overflow: hidden;
+    }
+    i span {
+      display: block;
+      height: 100%;
+      background: var(--mint);
+    }
+    .logo {
+      display: inline-grid;
+      place-items: center;
+      vertical-align: middle;
+      margin-right: 11px;
+      border-radius: 9px;
+      width: 32px;
+      height: 32px;
+      background: #282c35;
+      color: #adbbff;
+      font: bold 20px system-ui;
+    }
+    dialog {
+      color: inherit;
+      width: min(580px, 96%);
+      overflow: auto;
+    }
+    dialog::backdrop {
+      background: #000a;
+    }
+    a {
+      color: var(--mint);
+    }
+    [hidden] {
+      display: none !important;
+    }
+    #notice {
+      color: #ffc683;
+    }
+    #bench select {
+      max-width: 100%;
+    }
+    #score {
+      color: var(--mint);
+      font-size: 24px;
+    }
+    @media (max-width: 760px) {
+      nav {
+        gap: 10px;
+        padding: 16px 0;
+      }
+      .tabs {
+        gap: 0;
+      }
+      .tabs button {
+        padding: 9px;
+      }
+      .cards {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      article:first-child {
+        grid-column: span 2;
+      }
+      article {
+        padding: 15px;
+        min-height: 110px;
+      }
+      article b {
+        font-size: 17px;
+      }
+      h1 {
+        font-size: 27px;
+      }
+      main {
+        padding-top: 20px;
+      }
+      td,
+      th {
+        padding: 13px;
+      }
+      .controls input {
+        width: 100%;
+      }
+    }
+  </style>
+  <header>
+    <nav>
+      <div class="brand">
+        <svg
+          width="32"
+          height="32"
+          viewBox="0 0 32 32"
+          fill="none"
+          stroke="#adf875"
+          stroke-width="3"
+        >
+          <circle cx="14" cy="14" r="11" />
+          <circle cx="14" cy="14" r="5" />
+          <path d="M22 22L30 30" /></svg
+        >LocalLens
+      </div>
+      <div class="tabs">
+        <button class="active">Overview</button><button>Benchmarks</button
+        ><button>Community</button>
+      </div>
+    </nav>
+  </header>
+  <main>
+    <div id="notice" role="alert"></div>
+    <section id="home">
+      <div class="flex">
+        <div>
+          <h1>Model compatibility</h1>
+          <p>Explore local AI models that fit this machine.</p>
+        </div>
+        <button class="primary" onclick="page(1)">▷　Run benchmark</button>
+      </div>
+      <div class="cards" id="specs"></div>
+      <div class="flex">
+        <h2>Model explorer</h2>
+        <button onclick="optimize()">✧　Optimize setup</button>
+      </div>
+      <div class="panel">
+        <div class="controls">
+          <input
+            id="search"
+            type="search"
+            placeholder="Search models…"
+            aria-label="Search models"
+          />
+          <select id="fit" aria-label="Compatibility">
+            <option>All models</option>
+            <option>Fits memory</option>
+            <option>Too large</option>
+          </select>
+          <select id="quant" aria-label="Quantization">
+            <option>Q4_K_M</option>
+            <option>Q5_K_M</option>
+            <option>Q8_0</option>
+            <option>FP16</option>
+          </select>
+          <select id="ctx" aria-label="Context">
+            <option value="2048">2K context</option>
+            <option selected value="4096">4K context</option>
+            <option value="8192">8K context</option>
+          </select>
+        </div>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th>Memory</th>
+                <th>Est. tok/s</th>
+                <th>Compatibility</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </div>
+      <small
+        >Estimates assume 24 GiB/s effective CPU or 250 GiB/s GPU throughput.
+        Select a model to compare quantizations. Actual performance
+        varies.</small
+      >
+      <p>
+        <a id="shop" hidden rel="sponsored noreferrer"
+          >Explore hardware upgrades (affiliate link, we may earn a
+          commission)</a
+        >
+      </p>
+    </section>
+    <section id="bench" hidden>
+      <h1>Inference benchmark</h1>
+      <p>
+        Measure up to 128 generated tokens using a fixed prompt. Load and prompt
+        time are excluded.
+      </p>
+      <article>
+        <div class="controls">
+          <select aria-label="Installed model" id="model"></select
+          ><select id="windowSize" aria-label="Benchmark context"></select
+          ><button id="run" class="primary">Start benchmark</button
+          ><button onclick="discover()">Refresh</button>
+        </div>
+        <p id="help"></p>
+        <div role="status" id="score"></div>
+      </article>
+      <br />
+      <h2>Local history</h2>
+    </section>
+    <section id="community" hidden>
+      <h1>Community benchmarks</h1>
+      <p>
+        Import results shared by other users. These reports are unverified and
+        stored on this device. Export your own from Benchmarks.
+      </p>
+      <button id="sync" hidden>Sync shared folder</button>
+      <label class="button"
+        >Import result<input
+          hidden
+          type="file"
+          accept=".json"
+          id="file" /></label
+      ><br /><br />
+    </section>
+    <div hidden id="history" class="panel scroll"></div>
+    <dialog id="detail">
+      <div class="flex">
+        <h2 id="title"></h2>
+        <button onclick="detail.close()" aria-label="Close">×</button>
+      </div>
+      <div id="content"></div>
+    </dialog>
+  </main>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const escapeHTML = (s) =>
+      String(s)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;");
+    let data = [],
+      current = 0,
+      busy = false,
+      results = [],
+      version = 0;
+    async function api(route, body) {
+      const r = await fetch(
+        "/api/" + route,
+        body
+          ? {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(body),
+            }
+          : {},
+      );
+      const d = await r.json();
+      if (!r.ok) throw Error(d.error);
+      return d;
+    }
+    function error(e) {
+      $("notice").textContent = e.message;
+    }
+    async function refresh() {
+      const id = ++version;
+      try {
+        const d = await api("models?context=" + $("ctx").value);
+        if (id !== version) return;
+        data = d.rows;
+        $("sync").hidden = !d.sharing;
+        const h = d.hardware;
+        $("specs").innerHTML =
+          "<article><em>Processor</em><b>" +
+          escapeHTML(h.cpu) +
+          "</b><small>" +
+          escapeHTML(h.system) +
+          " · " +
+          h.ram +
+          " GiB RAM</small></article><article><em>Acceleration</em><b>" +
+          escapeHTML(h.gpu) +
+          "</b><small>" +
+          (h.vram ? h.vram + " GiB VRAM" : "No NVIDIA GPU detected") +
+          '</small></article><article><em>Memory fit</em><b id="count"></b><small id="level"></small><svg viewBox="0 0 160 100">' +
+          Array.from(
+            { length: 22 },
+            (_, i) =>
+              '<path fill="none" stroke="#adf875" stroke-width=".75" d="M0 ' +
+              (50 + i * 3) +
+              " Q45 " +
+              (115 - i * 3) +
+              " 75 56 T170 " +
+              (5 + i * 4) +
+              '"/>',
+          ).join("") +
+          "</svg></article>";
+        if (d.affiliate.startsWith("https://")) {
+          $("shop").href = d.affiliate;
+          $("shop").hidden = false;
+        }
+        render();
+      } catch (e) {
+        error(e);
+      }
+    }
+    function badge(r) {
+      return (
+        '<span class="badge ' +
+        (r.speed ? "" : "off") +
+        '">' +
+        (r.speed ? "● Fits · " + r.mode : r.mode) +
+        "</span>"
+      );
+    }
+    function render() {
+      const all = data.filter((r) => r.quant === $("quant").value);
+      if (!all.length) return;
+      $("count").textContent =
+        all.filter((r) => r.speed).length + " / " + all.length;
+      $("level").textContent = $("quant").value;
+      const list = all
+        .filter(
+          (r) =>
+            r.name.toLowerCase().includes($("search").value.toLowerCase()) &&
+            [true, r.speed > 0, !r.speed][$("fit").selectedIndex],
+        )
+        .sort((a, b) => b.speed - a.speed);
+      $("rows").innerHTML =
+        list
+          .map(
+            (r) =>
+              '<tr data-i="' +
+              data.indexOf(r) +
+              '"><td><span class="logo">' +
+              { L: "∞", Q: "✦", M: "M", G: "◆", P: "φ", D: "◒" }[r.name[0]] +
+              "</span>" +
+              r.name +
+              "</td><td>" +
+              r.memory +
+              " GiB</td><td>" +
+              (r.speed
+                ? '<i><span style="width:' +
+                  (100 * r.speed) / list[0].speed +
+                  '%"></span></i>' +
+                  r.speed
+                : "—") +
+              "</td><td>" +
+              badge(r) +
+              '</td><td><button aria-label="Compare ' +
+              r.name +
+              '">›</button></td></tr>',
+          )
+          .join("") || '<tr><td colspan="5">No matching models</td></tr>';
+    }
+    function compare(r) {
+      $("title").textContent = r.name;
+      $("content").innerHTML =
+        "<p>At " +
+        $("ctx").value +
+        ' tokens. Q4 saves memory, Q5 balances quality and size, and Q8 keeps more precision.</p><div class="scroll"><table>' +
+        data
+          .filter((x) => x.name === r.name)
+          .map(
+            (x) =>
+              "<tr><td>" +
+              x.quant +
+              "</td><td>" +
+              x.memory +
+              " GiB</td><td>" +
+              (x.speed ? x.speed + " tok/s" : "—") +
+              "</td><td>" +
+              badge(x) +
+              "</td></tr>",
+          )
+          .join("") +
+        "</table></div>";
+      $("detail").showModal();
+    }
+    $("rows").onclick = (e) => {
+      const tr = e.target.closest("[data-i]");
+      if (tr) compare(data[tr.dataset.i]);
+    };
+    function optimize() {
+      $("title").textContent = "Recommended setup";
+      $("content").innerHTML =
+        '<p>Choose a minimum estimated speed for the selected context. We prioritize parameter count, then precision.</p><input aria-label="Minimum speed" type="range" min="1" max="50" value="5" id="target"><span id="rate"></span><p id="pick"></p>';
+      $("target").oninput = () => {
+        const t = +$("target").value;
+        $("rate").textContent = t + " tok/s";
+        const size = (r) => parseFloat(r.name.split(" · ")[1]);
+        const best = data
+          .filter((r) => r.speed >= t)
+          .sort((a, b) => size(b) - size(a) || b.memory - a.memory)[0];
+        $("pick").textContent = best
+          ? [
+              best.name,
+              best.quant,
+              best.mode,
+              $("ctx").value + " context",
+              best.memory + " GiB",
+              best.speed + " est. tok/s",
+            ].join(" · ")
+          : "Try a lower speed or shorter context.";
+      };
+      $("target").oninput();
+      $("detail").showModal();
+    }
+    async function discover() {
+      if (busy) return;
+      $("run").disabled = true;
+      $("model").replaceChildren();
+      try {
+        const names = await api("installed");
+        names.forEach((n) => $("model").add(new Option(n)));
+        $("run").disabled = !names.length;
+        $("help").textContent = names.length
+          ? "Select a local model to test."
+          : "No models found. Try ollama pull llama3.2:1b and refresh.";
+      } catch {
+        $("help").innerHTML =
+          'Start <a href="https://ollama.com">Ollama</a> locally, run <code>ollama pull llama3.2:1b</code>, then refresh.';
+      }
+    }
+    async function historyTable() {
+      try {
+        results = await api("results");
+        $("history").innerHTML =
+          "<table><tr><th>Model</th><th>Hardware</th><th>Context</th><th>Measured tok/s</th><th></th></tr>" +
+          (results
+            .map((r, i) =>
+              r.imported === (current === 2)
+                ? "<tr><td>" +
+                  escapeHTML(r.model) +
+                  "<br><small>" +
+                  escapeHTML(r.quant) +
+                  "</small></td><td>" +
+                  escapeHTML(r.gpu) +
+                  "<br><small>" +
+                  escapeHTML(r.cpu) +
+                  " · " +
+                  r.ram +
+                  " GiB</small></td><td>" +
+                  r.context +
+                  "</td><td>" +
+                  r.speed +
+                  '</td><td><button onclick="save(' +
+                  i +
+                  ')">Export</button>' +
+                  (!r.imported && !$("sync").hidden
+                    ? '<button onclick="publish(' + i + ')">Share</button>'
+                    : "") + "</td></tr>"
+                : "",
+            )
+            .join("") || '<tr><td colspan="5">No results yet</td></tr>') +
+          "</table>";
+      } catch (e) {
+        error(e);
+      }
+    }
+    $("sync").onclick = async () => {
+      try {
+        await api("sync", {});
+        await historyTable();
+        $("notice").textContent = "Shared folder synced.";
+      } catch (e) { error(e); }
+    };
+    async function publish(i) {
+      if (!confirm("Share CPU, GPU, memory, OS, model, settings, timing and date with everyone in your configured folder?")) return;
+      try {
+        await api("share", results[i]);
+        $("notice").textContent = "Result shared.";
+      } catch (e) { error(e); }
+    }
+    function save(i) {
+      const a = document.createElement("a");
+      a.download = "locallens-" + results[i].timestamp + ".json";
+      a.href = URL.createObjectURL(
+        new Blob([JSON.stringify(results[i])], { type: "application/json" }),
+      );
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }
+    $("file").onchange = async (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      try {
+        if (f.size > 8192) throw Error("File too large");
+        await api("import", JSON.parse(await f.text()));
+        $("notice").textContent = "";
+        await historyTable();
+      } catch (e) {
+        error(e);
+      }
+      e.target.value = "";
+    };
+    $("run").onclick = async () => {
+      busy = $("run").disabled = true;
+      $("score").textContent = "Running inference…";
+      try {
+        const r = await api("benchmark", {
+          model: $("model").value,
+          context: +$("windowSize").value,
+        });
+        $("score").textContent =
+          r.model + " · " + r.speed + " tok/s · " + r.tokens + " tokens";
+        await historyTable();
+      } catch (e) {
+        $("score").textContent = e.message;
+      } finally {
+        busy = $("run").disabled = false;
+      }
+    };
+    function page(i) {
+      current = i;
+      $("notice").textContent = "";
+      document
+        .querySelectorAll("section")
+        .forEach((s, j) => (s.hidden = i !== j));
+      document
+        .querySelectorAll(".tabs button")
+        .forEach((b, j) => b.classList.toggle("active", i === j));
+      $("history").hidden = !i;
+      if (i) historyTable();
+      if (i === 1 && !busy) {
+        $("windowSize").value = $("ctx").value;
+        discover();
+      }
+    }
+    $("windowSize").innerHTML = $("ctx").innerHTML;
+    document
+      .querySelectorAll(".tabs button")
+      .forEach((b, i) => (b.onclick = () => page(i)));
+    $("ctx").onchange = refresh;
+    for (const id of ["search", "quant", "fit"]) $(id).oninput = render;
+    refresh();
+  </script>
+</html>
